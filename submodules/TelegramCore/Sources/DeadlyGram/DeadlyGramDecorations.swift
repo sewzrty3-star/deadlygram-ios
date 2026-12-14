@@ -1,5 +1,6 @@
 import Foundation
 import Postbox
+import SwiftSignalKit
 
 /// DeadlyGram: local-only profile decorations.
 ///
@@ -23,6 +24,11 @@ public final class DeadlyGramDecorations {
     private let storageKey = "DeadlyGramProfileDecorations"
     private var storage: [Int64: Decoration] = [:]
 
+    /// The peers a decoration copies from. Kept in memory only: the name survives a
+    /// relaunch on its own, the avatar is restored once the source peer is seen again.
+    private var sourcePeers: [Int64: Peer] = [:]
+    private var pendingLoads: Set<Int64> = []
+
     private init() {
         if let data = UserDefaults.standard.data(forKey: self.storageKey),
            let decoded = try? JSONDecoder().decode([Int64: Decoration].self, from: data) {
@@ -41,6 +47,33 @@ public final class DeadlyGramDecorations {
             self.storage.removeValue(forKey: peerId.toInt64())
         }
         self.save()
+    }
+
+    public func cacheSourcePeer(_ peer: Peer, forId id: Int64) {
+        self.sourcePeers[id] = peer
+    }
+
+    public func sourcePeer(for decoration: Decoration) -> Peer? {
+        return self.sourcePeers[decoration.sourcePeerId]
+    }
+
+    /// Brings back the avatars of decorated peers after a relaunch. Called whenever an
+    /// avatar is drawn, so the first screen may show the original picture and the
+    /// decorated one once the source peer is read back from the database.
+    public func prefetchSourcePeers(postbox: Postbox) {
+        for decoration in self.storage.values {
+            let id = decoration.sourcePeerId
+            if self.sourcePeers[id] != nil || self.pendingLoads.contains(id) {
+                continue
+            }
+            self.pendingLoads.insert(id)
+            let _ = (postbox.loadedPeerWithId(PeerId(id))
+            |> deliverOnMainQueue
+            |> start(next: { [weak self] peer in
+                self?.sourcePeers[id] = peer
+                self?.pendingLoads.remove(id)
+            }))
+        }
     }
 
     private func save() {

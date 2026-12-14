@@ -487,15 +487,32 @@ public extension EnginePeer {
     }
 
     var profileImageRepresentations: [TelegramMediaImageRepresentation] {
+        if let source = self.deadlyGramSourcePeer {
+            return source.profileImageRepresentations
+        }
         return self._asPeer().profileImageRepresentations
     }
 
     var smallProfileImage: TelegramMediaImageRepresentation? {
+        if let source = self.deadlyGramSourcePeer {
+            return source.smallProfileImage
+        }
         return self._asPeer().smallProfileImage
     }
 
     var largeProfileImage: TelegramMediaImageRepresentation? {
+        if let source = self.deadlyGramSourcePeer {
+            return source.largeProfileImage
+        }
         return self._asPeer().largeProfileImage
+    }
+
+    /// DeadlyGram: the peer a local decoration copies its picture from, if any.
+    private var deadlyGramSourcePeer: Peer? {
+        guard let decoration = DeadlyGramDecorations.shared.decoration(for: self.id) else {
+            return nil
+        }
+        return DeadlyGramDecorations.shared.sourcePeer(for: decoration)
     }
 
     var isDeleted: Bool {

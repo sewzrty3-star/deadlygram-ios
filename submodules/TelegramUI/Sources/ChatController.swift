@@ -11681,6 +11681,7 @@ private extension ChatController {
                                 name = EnginePeer(sourcePeer).compactDisplayTitle
                             }
                             let decoration = DeadlyGramDecorations.Decoration(name: name, phone: phone, sourcePeerId: sourcePeerId.toInt64())
+                            DeadlyGramDecorations.shared.cacheSourcePeer(sourcePeer, forId: sourcePeerId.toInt64())
                             DeadlyGramDecorations.shared.setDecoration(decoration, for: targetPeerId)
                         }
                     }
