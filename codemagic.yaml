@@ -14,6 +14,10 @@ workflows:
           set -eux
           mkdir -p build-input
           cp -R build-system/fake-codesigning/. build-input/ 2>/dev/null || true
+      - name: Install Metal toolchain
+        script: |
+          set -eux
+          xcodebuild -downloadComponent MetalToolchain
       - name: Build iOS app
         script: |
           set -eux
