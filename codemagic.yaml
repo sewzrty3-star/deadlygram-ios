@@ -13,7 +13,7 @@ workflows:
       - name: Build iOS app
         script: |
           set -eux
-          python3 -u build-system/Make/Make.py vm-build \
+          python3 -u build-system/Make/Make.py build \
             --configurationPath="build-system/appstore-configuration.json" \
             --codesigningInformationPath="build-system/fake-codesigning" \
             --configuration=release_arm64
