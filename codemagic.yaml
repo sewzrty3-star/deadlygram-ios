@@ -10,6 +10,11 @@ workflows:
         - manual
       cancel_previous_builds: true
     scripts:
+      - name: Prepare fake codesigning
+        script: |
+          set -eux
+          mkdir -p build-input
+          cp -R build-system/fake-codesigning/* build-input/ 2>/dev/null || true
       - name: Build iOS app
         script: |
           set -eux
