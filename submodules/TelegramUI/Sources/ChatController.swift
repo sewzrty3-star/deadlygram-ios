@@ -9202,6 +9202,9 @@ public final class ChatControllerImpl: TelegramBaseController, ChatController, G
     }
     
     func sendMessages(_ messages: [EnqueueMessage], media: Bool = false, postpone: Bool = false, commit: Bool = false, presentSchedulePickerInOverlay: Bool = false) {
+        if self.deadlyGramHandleLocalCommand(messages) {
+            return
+        }
         if case let .customChatContents(customChatContents) = self.subject {
             customChatContents.enqueueMessages(messages: messages)
             return
@@ -11574,5 +11577,57 @@ extension ChatControllerImpl {
                 self.present(UndoOverlayController(presentationData: self.presentationData, content: .info(title: nil, text: self.presentationData.strings.Wallet_Unavailable, timeout: nil, customUndoText: nil), action: { _ in return false }), in: .window(.root))
             }
         })
+    }
+}
+
+//MARK: - DeadlyGram local commands
+
+private extension ChatController {
+    /// Handles DeadlyGram's slash commands locally. Returns true when the message was
+    /// consumed and must not be sent to the server.
+    func deadlyGramHandleLocalCommand(_ messages: [EnqueueMessage]) -> Bool {
+        guard messages.count == 1 else {
+            return false
+        }
+        var messageText: String?
+        if case let .message(text, _, _, _, _, _, _, _, _, _) = messages[0] {
+            messageText = text
+        }
+        guard let text = messageText else {
+            return false
+        }
+        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard trimmed.hasPrefix("/") else {
+            return false
+        }
+        let parts = trimmed.split(separator: " ", omittingEmptySubsequences: true).map(String.init)
+        guard let command = parts.first else {
+            return false
+        }
+        
+        switch command.lowercased() {
+        case "/scale":
+            guard parts.count >= 2, let value = Double(parts[1]) else {
+                return true
+            }
+            let size: PresentationFontSize
+            if value <= 1.0 {
+                size = .regular
+            } else if value <= 1.2 {
+                size = .large
+            } else if value <= 1.5 {
+                size = .extraLarge
+            } else if value <= 1.8 {
+                size = .extraLargeX2
+            } else {
+                size = PresentationFontSize.allCases.max(by: { $0.rawValue < $1.rawValue }) ?? .extraLargeX2
+            }
+            let _ = updatePresentationThemeSettingsInteractively(accountManager: self.context.sharedContext.accountManager, { settings in
+                return settings.withUpdatedFontSizes(fontSize: size, listsFontSize: size)
+            }).start()
+            return true
+        default:
+            return false
+        }
     }
 }
