@@ -9,6 +9,7 @@ The signature only has to decode: verification is always done with -noverify.
 """
 
 import os
+import re
 import subprocess
 import sys
 
@@ -19,6 +20,12 @@ KEY_PATH = os.path.join(BASE_DIR, 'profile-signer.key.pem')
 
 OLD_BUNDLE_ID = 'ph.telegra.Telegraph'
 NEW_BUNDLE_ID = 'com.deadlygram.app'
+
+# The bundled profiles expired; Bazel refuses to build with an expired profile.
+EXPIRATION_RE = re.compile(
+    r'(<key>ExpirationDate</key>\s*<date>)[^<]*(</date>)'
+)
+NEW_EXPIRATION = '2045-01-01T00:00:00Z'
 
 if sys.platform == 'win32':
     OPENSSL = 'C:\\Program Files\\Git\\usr\\bin\\openssl.exe'
@@ -69,14 +76,12 @@ def main():
             '-in', file_path,
         ])
         text = normalize(plist.decode('utf-8'))
-        if NEW_BUNDLE_ID in text:
-            print('{}: already rewritten'.format(file_name))
-            continue
-        if OLD_BUNDLE_ID not in text:
+        if OLD_BUNDLE_ID not in text and NEW_BUNDLE_ID not in text:
             print('{}: no known bundle id, skipped'.format(file_name))
             continue
 
         text = text.replace(OLD_BUNDLE_ID, NEW_BUNDLE_ID)
+        text = EXPIRATION_RE.sub(r'\g<1>' + NEW_EXPIRATION + r'\g<2>', text)
         signed = run([
             'smime', '-sign',
             '-signer', CERT_PATH,
