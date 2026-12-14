@@ -17,6 +17,8 @@ workflows:
             --buildNumber="${BUILD_NUMBER:-1}" \
             --configurationPath="build-system/appstore-configuration.json" \
             --codesigningInformationPath="build-system/fake-codesigning" \
+            --overrideXcodeVersion \
+            --overrideBazelVersion \
             --configuration=release_arm64
     artifacts:
       - build/artifacts/*.ipa
