@@ -2,7 +2,6 @@ workflows:
   deadlygram-ios:
     name: DeadlyGram iOS
     max_build_duration: 120
-    instance_type: macos.m1.medium
     environment:
       xcode: 26.2
     triggering:
