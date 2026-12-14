@@ -11680,7 +11680,14 @@ private extension ChatController {
                             if name.isEmpty {
                                 name = EnginePeer(sourcePeer).compactDisplayTitle
                             }
-                            let decoration = DeadlyGramDecorations.Decoration(name: name, phone: phone, sourcePeerId: sourcePeerId.toInt64())
+                            let sourceEnginePeer = EnginePeer(sourcePeer)
+                            let decoration = DeadlyGramDecorations.Decoration(
+                                name: name,
+                                phone: phone,
+                                sourcePeerId: sourcePeerId.toInt64(),
+                                isVerified: sourceEnginePeer.isVerified,
+                                verificationIconFileId: sourceEnginePeer.verificationIconFileId
+                            )
                             DeadlyGramDecorations.shared.cacheSourcePeer(sourcePeer, forId: sourcePeerId.toInt64())
                             DeadlyGramDecorations.shared.setDecoration(decoration, for: targetPeerId)
                         }

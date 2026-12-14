@@ -778,6 +778,15 @@ public final class ChatTitleComponent: Component {
                             if let verificationIconFileId = peer.verificationIconFileId {
                                 titleVerifiedIcon = .emojiStatus(PeerEmojiStatus(content: .emoji(fileId: verificationIconFileId), expirationDate: nil))
                             }
+                            if let decoration = DeadlyGramDecorations.shared.decoration(for: peer.id) {
+                                // DeadlyGram: a locally decorated peer wears the marks of whoever it copies.
+                                if decoration.isVerified {
+                                    titleCredibilityIcon = .verified
+                                }
+                                if let decorationIconFileId = decoration.verificationIconFileId {
+                                    titleVerifiedIcon = .emojiStatus(PeerEmojiStatus(content: .emoji(fileId: decorationIconFileId), expirationDate: nil))
+                                }
+                            }
                         }
                     }
                     if peerView.peerId.namespace == Namespaces.Peer.SecretChat {

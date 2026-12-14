@@ -11,11 +11,15 @@ public final class DeadlyGramDecorations {
         public var name: String
         public var phone: String?
         public var sourcePeerId: Int64
+        public var isVerified: Bool
+        public var verificationIconFileId: Int64?
 
-        public init(name: String, phone: String?, sourcePeerId: Int64) {
+        public init(name: String, phone: String?, sourcePeerId: Int64, isVerified: Bool, verificationIconFileId: Int64?) {
             self.name = name
             self.phone = phone
             self.sourcePeerId = sourcePeerId
+            self.isVerified = isVerified
+            self.verificationIconFileId = verificationIconFileId
         }
     }
 
