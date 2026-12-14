@@ -13,12 +13,13 @@ workflows:
       - name: Build iOS app
         script: |
           set -eux
-          python3 -u build-system/Make/Make.py build \
+          python3 -u build-system/Make/Make.py \
+            --overrideXcodeVersion \
+            --overrideBazelVersion \
+            build \
             --buildNumber="${BUILD_NUMBER:-1}" \
             --configurationPath="build-system/appstore-configuration.json" \
             --codesigningInformationPath="build-system/fake-codesigning" \
-            --overrideXcodeVersion \
-            --overrideBazelVersion \
             --configuration=release_arm64
     artifacts:
       - build/artifacts/*.ipa
