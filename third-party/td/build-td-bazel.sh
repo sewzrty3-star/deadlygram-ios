@@ -9,6 +9,21 @@ SOURCE_DIR="$2"
 BUILD_DIR=$(echo "$(cd "$(dirname "$3")"; pwd -P)/$(basename "$3")")
 OPENSSL_DIR="$4"
 
+# Bazel runs genrules with a stripped PATH: /sbin and Homebrew are missing, so
+# sysctl and ccache are not resolvable from here.
+export PATH="/usr/sbin:/sbin:/usr/local/bin:/opt/homebrew/bin:$PATH"
+
+if ! command -v ccache >/dev/null 2>&1; then
+  # The td CMakeLists enables ccache on sight. Without one installed the build
+  # fails on every compile, so stand in a no-op launcher.
+  mkdir -p "$BUILD_DIR/tools"
+  printf '#!/bin/sh\nexec "$@"\n' > "$BUILD_DIR/tools/ccache"
+  chmod +x "$BUILD_DIR/tools/ccache"
+  export PATH="$BUILD_DIR/tools:$PATH"
+fi
+
+JOBS=$(sysctl -n hw.ncpu 2>/dev/null || echo 4)
+
 openssl_crypto_library="${OPENSSL_DIR}/lib/libcrypto.a"
 options=""
 options="$options -DOPENSSL_FOUND=1"
@@ -23,7 +38,7 @@ cd "$BUILD_DIR"
 mkdir native-build
 cd native-build
 cmake -DTD_GENERATE_SOURCE_FILES=ON ../td
-cmake --build . -- -j$(sysctl -n hw.ncpu)
+cmake --build . -- -j"$JOBS"
 cd ..
 
 if [ "$ARCH" = "arm64" ]; then
@@ -54,4 +69,4 @@ echo "set(CMAKE_SYSTEM_PROCESSOR aarch64)" >> toolchain.cmake
 echo "set(CMAKE_C_COMPILER $(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang)" >> toolchain.cmake
 
 cmake -G"Unix Makefiles" -DCMAKE_TOOLCHAIN_FILE=toolchain.cmake -DCMAKE_OSX_SYSROOT=${IOS_SYSROOT[0]} ../td $options
-make tde2e -j$(sysctl -n hw.ncpu)
+make tde2e -j"$JOBS"
