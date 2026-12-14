@@ -5,6 +5,10 @@ workflows:
     environment:
       xcode: 26.2
     scripts:
+      - name: Init submodules
+        script: |
+          set -eux
+          git submodule update --init --recursive --depth 1
       - name: Prepare fake codesigning
         script: |
           set -eux
