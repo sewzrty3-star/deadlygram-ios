@@ -4,10 +4,6 @@ workflows:
     max_build_duration: 120
     environment:
       xcode: 26.2
-    triggering:
-      events:
-        - manual
-      cancel_previous_builds: true
     scripts:
       - name: Prepare fake codesigning
         script: |
