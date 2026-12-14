@@ -15,7 +15,7 @@ workflows:
           set -eux
           python3 -u build-system/Make/Make.py vm-build \
             --configurationPath="build-system/appstore-configuration.json" \
-            --gitCodesigningType=adhoc \
+            --codesigningInformationPath="build-system/fake-codesigning" \
             --configuration=release_arm64
     artifacts:
       - build/artifacts/*.ipa
