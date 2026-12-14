@@ -2,7 +2,7 @@ workflows:
   deadlygram-ios:
     name: DeadlyGram iOS
     max_build_duration: 120
-    instance_type: mac_x4.large
+    instance_type: macos.m1.medium
     environment:
       xcode: 26.2
     triggering:
@@ -14,7 +14,7 @@ workflows:
         script: |
           set -eux
           mkdir -p build-input
-          cp -R build-system/fake-codesigning/* build-input/ 2>/dev/null || true
+          cp -R build-system/fake-codesigning/. build-input/ 2>/dev/null || true
       - name: Build iOS app
         script: |
           set -eux
