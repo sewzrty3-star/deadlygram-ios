@@ -3,7 +3,7 @@ workflows:
     name: DeadlyGram iOS
     max_build_duration: 120
     environment:
-      xcode: 26.2
+      xcode: 27.1
     scripts:
       - name: Init submodules
         script: |
