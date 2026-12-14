@@ -187,6 +187,13 @@ def copy_profiles_from_directory(source_path, destination_path, team_id, bundle_
                     shutil.copyfile(file_path, destination_path + '/' + profile_name_mapping[profile_base_name] + '.mobileprovision')
                 else:
                     print('Warning: skipping provisioning profile at {} with bundle_id {} (base_name {})'.format(file_path, profile_name, profile_base_name))
+            elif bundle_id == 'com.deadlygram.app':
+                # Fake signing: the bundled profiles carry the original application-identifier.
+                # Take them by file name so the extensions still get a profile to build with.
+                base = os.path.splitext(file_name)[0]
+                if base in profile_name_mapping.values():
+                    shutil.copyfile(file_path, destination_path + '/' + base + '.mobileprovision')
+                    print('Fake-codesigning: mapped profile {} by file name'.format(file_name))
 
 
 def resolve_aps_environment_from_directory(source_path, team_id, bundle_id):
