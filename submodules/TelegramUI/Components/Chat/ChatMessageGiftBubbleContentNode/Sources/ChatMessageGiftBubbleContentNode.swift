@@ -620,7 +620,12 @@ public class ChatMessageGiftBubbleContentNode: ChatMessageBubbleContentNode {
                 var hasServiceMessage = !isStoryEntity
                 var topAttributedString: NSAttributedString?
                 
-                for media in item.message.media {
+                let localGiftAction = DeadlyGramLocalGift.localAction(for: item.message)
+                var giftMedia = item.message.media
+                if let localGiftAction {
+                    giftMedia = [localGiftAction]
+                }
+                for media in giftMedia {
                     if let action = media as? TelegramMediaAction {
                         switch action.action {
                         case let .giftPremium(_, _, daysValue, _, _, giftText, giftEntities):
