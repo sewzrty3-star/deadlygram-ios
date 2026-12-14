@@ -696,13 +696,8 @@ public class ItemListAvatarAndNameInfoItemNode: ListViewItemNode, ItemListItemNo
                         strongSelf.activityIndicator.isHidden = true
                     }
                     
-                    if item.call != nil {
-                        if strongSelf.callButton.supernode == nil {
-                            strongSelf.addSubnode(strongSelf.callButton)
-                        }
-                        
-                        strongSelf.callButton.frame = CGRect(origin: CGPoint(x: params.width - params.rightInset - 44.0 - 10.0, y: floor((contentSize.height - 44.0) / 2.0) - 2.0), size: CGSize(width: 44.0, height: 44.0))
-                    } else if strongSelf.callButton.supernode != nil {
+                    // DeadlyGram: the call button is never shown.
+                    if strongSelf.callButton.supernode != nil {
                         strongSelf.callButton.removeFromSupernode()
                     }
                     

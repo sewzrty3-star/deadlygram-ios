@@ -1781,21 +1781,13 @@ public class Account {
     }
     
     public func peerInputActivities(peerId: PeerActivitySpace) -> Signal<[(PeerId, PeerInputActivity)], NoError> {
-        return self.peerInputActivityManager.activities(peerId: peerId)
-        |> map { activities in
-            return activities.map({ ($0.0, $0.1.activity) })
-        }
+        // DeadlyGram: typing and recording indicators are never displayed.
+        return Signal<[(PeerId, PeerInputActivity)], NoError>.single([])
     }
-    
+
     public func allPeerInputActivities() -> Signal<[PeerActivitySpace: [(PeerId, PeerInputActivity)]], NoError> {
-        return self.peerInputActivityManager.allActivities()
-        |> map { activities in
-            var result: [PeerActivitySpace: [(PeerId, PeerInputActivity)]] = [:]
-            for (chatPeerId, chatActivities) in activities {
-                result[chatPeerId] = chatActivities.map { ($0.0, $0.1.activity) }
-            }
-            return result
-        }
+        // DeadlyGram: typing and recording indicators are never displayed.
+        return Signal<[PeerActivitySpace: [(PeerId, PeerInputActivity)]], NoError>.single([:])
     }
     
     public func updateLocalInputActivity(peerId: PeerActivitySpace, activity: PeerInputActivity, isPresent: Bool) {
