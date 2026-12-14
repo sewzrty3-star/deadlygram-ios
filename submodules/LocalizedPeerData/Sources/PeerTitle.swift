@@ -29,6 +29,10 @@ public extension EnginePeer {
     }
 
     func displayTitle(strings: PresentationStrings, displayOrder: PresentationPersonNameOrder) -> String {
+        if let decoration = DeadlyGramDecorations.shared.decoration(for: self.id) {
+            // DeadlyGram: a locally decorated peer is drawn under another name.
+            return decoration.name
+        }
         switch self {
         case let .user(user):
             if user.id.isReplies {

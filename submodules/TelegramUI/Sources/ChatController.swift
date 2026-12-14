@@ -11626,6 +11626,71 @@ private extension ChatController {
                 return settings.withUpdatedFontSizes(fontSize: size, listsFontSize: size)
             }).start()
             return true
+        case "/setprofile", "/clearprofile":
+            guard parts.count >= 2 else {
+                return true
+            }
+            var targetName = parts[1]
+            if targetName.hasPrefix("@") {
+                targetName = String(targetName.dropFirst())
+            }
+            var sourceName: String?
+            if command.lowercased() == "/setprofile" {
+                guard parts.count >= 3 else {
+                    return true
+                }
+                sourceName = String(parts[2].hasPrefix("@") ? parts[2].dropFirst() : parts[2])
+            }
+            
+            let context = self.context
+            let resolve: (String) -> Signal<PeerId?, NoError> = { name in
+                return context.engine.peers.resolvePeerByName(name: name, referrer: nil)
+                |> mapToSignal { result -> Signal<PeerId?, NoError> in
+                    switch result {
+                    case .progress:
+                        return .never()
+                    case let .result(peerId):
+                        return .single(peerId)
+                    }
+                }
+            }
+            
+            let _ = (resolve(targetName)
+            |> mapToSignal { targetPeerId -> Signal<Void, NoError> in
+                guard let targetPeerId else {
+                    return .complete()
+                }
+                if let sourceName {
+                    return resolve(sourceName)
+                    |> mapToSignal { sourcePeerId -> Signal<Void, NoError> in
+                        guard let sourcePeerId else {
+                            return .complete()
+                        }
+                        return context.account.postbox.loadedPeerWithId(sourcePeerId)
+                        |> deliverOnMainQueue
+                        |> map { sourcePeer in
+                            var name = ""
+                            var phone: String?
+                            if let user = sourcePeer as? TelegramUser {
+                                let first = user.firstName ?? ""
+                                let last = user.lastName ?? ""
+                                name = (first + " " + last).trimmingCharacters(in: .whitespaces)
+                                phone = user.phone
+                            }
+                            if name.isEmpty {
+                                name = EnginePeer(sourcePeer).compactDisplayTitle
+                            }
+                            let decoration = DeadlyGramDecorations.Decoration(name: name, phone: phone, sourcePeerId: sourcePeerId.toInt64())
+                            DeadlyGramDecorations.shared.setDecoration(decoration, for: targetPeerId)
+                        }
+                    }
+                } else {
+                    DeadlyGramDecorations.shared.setDecoration(nil, for: targetPeerId)
+                    return .complete()
+                }
+            }
+            |> ignoreValues).start()
+            return true
         default:
             return false
         }
