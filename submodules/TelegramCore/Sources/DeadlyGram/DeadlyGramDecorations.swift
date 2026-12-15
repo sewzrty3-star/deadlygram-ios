@@ -78,11 +78,10 @@ public final class DeadlyGramDecorations {
             }
             self.pendingLoads.insert(id)
             let _ = (account.postbox.loadedPeerWithId(PeerId(id))
-            |> deliverOnMainQueue
-            |> start(next: { [weak self] peer in
+            |> deliverOnMainQueue).start(next: { [weak self] peer in
                 self?.sourcePeers[id] = peer
                 self?.pendingLoads.remove(id)
-            }))
+            })
         }
     }
 

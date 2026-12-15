@@ -119,8 +119,7 @@ public final class DeadlyGramGiftStore {
         self.loading = true
         let _ = (TelegramEngine(account: account).payments.cachedStarGifts()
         |> take(1)
-        |> deliverOnMainQueue
-        |> start(next: { [weak self] list in
+        |> deliverOnMainQueue).start(next: { [weak self] list in
             guard let self else {
                 return
             }
@@ -141,7 +140,7 @@ public final class DeadlyGramGiftStore {
             return nil
         }
         for gift in self.gifts {
-            if case let .generic(value) = gift, value.title.lowercased().contains(keyword) {
+            if case let .generic(value) = gift, let title = value.title, title.lowercased().contains(keyword) {
                 return gift
             }
         }
