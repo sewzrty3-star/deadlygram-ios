@@ -17,6 +17,18 @@ jobs:
       - name: Show available Xcode versions
         run: ls /Applications | grep -i xcode || true
 
+      - name: Select Xcode
+        run: |
+          set -eux
+          for candidate in /Applications/Xcode_27.1.app /Applications/Xcode_27.0.app /Applications/Xcode_26.4.app; do
+            if [ -d "$candidate" ]; then
+              sudo xcode-select -s "$candidate"
+              break
+            fi
+          done
+          xcodebuild -version
+          xcode-select -p
+
       - name: Restore Bazel build cache
         uses: actions/cache@v4
         with:
