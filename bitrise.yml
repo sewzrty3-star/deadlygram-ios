@@ -3,6 +3,11 @@ format_version: '26'
 default_step_lib_source: https://github.com/bitrise-io/bitrise-steplib.git
 project_type: ios
 
+meta:
+  bitrise.io:
+    stack: osx-xcode-27.3.x
+    machine_type_id: g2.mac.large
+
 workflows:
   run_tests:
     steps:
