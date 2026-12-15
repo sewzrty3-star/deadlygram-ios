@@ -1352,7 +1352,7 @@ public final class AvatarNode: ASDisplayNode {
         storeUnrounded: Bool = false,
         cutoutRect: CGRect? = nil
     ) {
-        DeadlyGramDecorations.shared.prefetchSourcePeers(postbox: context.account.postbox)
+        DeadlyGramDecorations.shared.prefetchSourcePeers(account: context.account)
         self.contentNode.setPeer(
             context: context,
             account: account,

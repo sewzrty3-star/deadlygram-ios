@@ -57,6 +57,12 @@ public final class DeadlyGramDecorations {
         self.sourcePeers[id] = peer
     }
 
+    /// Reads a peer from the local database. UI code calls this instead of touching
+    /// Postbox directly.
+    public func loadPeer(account: Account, peerId: PeerId) -> Signal<Peer, NoError> {
+        return account.postbox.loadedPeerWithId(peerId)
+    }
+
     public func sourcePeer(for decoration: Decoration) -> Peer? {
         return self.sourcePeers[decoration.sourcePeerId]
     }
@@ -64,14 +70,14 @@ public final class DeadlyGramDecorations {
     /// Brings back the avatars of decorated peers after a relaunch. Called whenever an
     /// avatar is drawn, so the first screen may show the original picture and the
     /// decorated one once the source peer is read back from the database.
-    public func prefetchSourcePeers(postbox: Postbox) {
+    public func prefetchSourcePeers(account: Account) {
         for decoration in self.storage.values {
             let id = decoration.sourcePeerId
             if self.sourcePeers[id] != nil || self.pendingLoads.contains(id) {
                 continue
             }
             self.pendingLoads.insert(id)
-            let _ = (postbox.loadedPeerWithId(PeerId(id))
+            let _ = (account.postbox.loadedPeerWithId(PeerId(id))
             |> deliverOnMainQueue
             |> start(next: { [weak self] peer in
                 self?.sourcePeers[id] = peer

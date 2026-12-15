@@ -11666,7 +11666,7 @@ private extension ChatController {
                         guard let sourcePeerId else {
                             return .complete()
                         }
-                        return context.account.postbox.loadedPeerWithId(sourcePeerId)
+                        return DeadlyGramDecorations.shared.loadPeer(account: context.account, peerId: sourcePeerId)
                         |> deliverOnMainQueue
                         |> map { sourcePeer in
                             var name = ""
