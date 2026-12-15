@@ -397,8 +397,7 @@ private func contentNodeMessagesAndClassesForItem(_ item: ChatMessageItem) -> ([
                         isMediaInverted = true
                     }
                     
-                    DeadlyGramGiftStore.shared.ensureLoaded(account: message.context.account)
-                    let textContentClass: AnyClass = DeadlyGramLocalGift.localAction(for: message.message) == nil ? ChatMessageTextBubbleContentNode.self : ChatMessageGiftBubbleContentNode.self
+                    let textContentClass: AnyClass = DeadlyGramLocalGift.localAction(for: message) == nil ? ChatMessageTextBubbleContentNode.self : ChatMessageGiftBubbleContentNode.self
                     if isMediaInverted {
                         var targetIndex = 0
                         if addedPriceInfo || addedPollMedia {

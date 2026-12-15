@@ -1353,6 +1353,7 @@ public final class AvatarNode: ASDisplayNode {
         cutoutRect: CGRect? = nil
     ) {
         DeadlyGramDecorations.shared.prefetchSourcePeers(account: context.account)
+        DeadlyGramGiftStore.shared.ensureLoaded(account: context.account)
         self.contentNode.setPeer(
             context: context,
             account: account,

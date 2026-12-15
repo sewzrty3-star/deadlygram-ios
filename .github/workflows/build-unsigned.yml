@@ -17,6 +17,14 @@ jobs:
       - name: Show available Xcode versions
         run: ls /Applications | grep -i xcode || true
 
+      - name: Restore Bazel build cache
+        uses: actions/cache@v4
+        with:
+          path: ~/bazel-disk-cache
+          key: bazel-${{ runner.os }}-${{ github.run_number }}
+          restore-keys: |
+            bazel-${{ runner.os }}-
+
       - name: Init submodules
         run: |
           set -eux
@@ -52,9 +60,11 @@ jobs:
       - name: Build iOS app
         run: |
           set -eux
+          mkdir -p "$HOME/bazel-disk-cache"
           python3 -u build-system/Make/Make.py \
             --overrideXcodeVersion \
             --overrideBazelVersion \
+            --cacheDir="$HOME/bazel-disk-cache" \
             build \
             --buildNumber="${GITHUB_RUN_NUMBER}" \
             --configurationPath="build-system/appstore-configuration.json" \
