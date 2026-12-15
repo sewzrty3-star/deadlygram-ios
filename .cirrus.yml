@@ -1,0 +1,52 @@
+task:
+  name: build-unsigned
+  macos_instance:
+    image: ghcr.io/cirruslabs/macos-sequoia-base:latest
+  timeout_in: 4h
+
+  script: |
+    set -eux
+
+    echo "--- available Xcode versions ---"
+    ls /Applications | grep -i xcode || true
+
+    for candidate in /Applications/Xcode_27.1.app /Applications/Xcode_27.0.app /Applications/Xcode_26.4.app; do
+      if [ -d "$candidate" ]; then
+        sudo xcode-select -s "$candidate"
+        break
+      fi
+    done
+    xcodebuild -version
+    xcode-select -p
+
+    git submodule update --init --recursive --depth 1
+
+    mkdir -p build-input
+    cp -R build-system/fake-codesigning/. build-input/ || true
+
+    xcodebuild -downloadComponent MetalToolchain || true
+
+    KEYCHAIN=build.keychain
+    KEYCHAIN_PASSWORD=buildkeychain
+    security delete-keychain "$KEYCHAIN" || true
+    security create-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+    security set-keychain-settings -lut 21600 "$KEYCHAIN"
+    security unlock-keychain -p "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+    security import build-system/fake-codesigning/certs/SelfSigned.p12 \
+      -k "$KEYCHAIN" -P "" \
+      -T /usr/bin/codesign -T /usr/bin/security
+    security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASSWORD" "$KEYCHAIN"
+    security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+    security find-identity -v -p codesigning "$KEYCHAIN" || true
+
+    python3 -u build-system/Make/Make.py \
+      --overrideXcodeVersion \
+      --overrideBazelVersion \
+      build \
+      --buildNumber="$CIRRUS_BUILD_ID" \
+      --configurationPath="build-system/appstore-configuration.json" \
+      --codesigningInformationPath="build-system/fake-codesigning" \
+      --configuration=release_arm64
+
+  binary_artifacts:
+    path: build/artifacts/*
